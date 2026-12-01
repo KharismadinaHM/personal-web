@@ -95,17 +95,23 @@
               <h3 class="exp-role">Data & Machine Learning Engineer</h3>
               <p class="exp-company">PT Smartnet Magna Global · Jakarta</p>
               <p class="exp-summary" data-i18n="exp_smartnet_p">
-                Memimpin perancangan dan operasional data platform berskala besar, sistem orkestrasi data terdistribusi, serta rekayasa sistem AI generatif berbasis multi-agent di Google Cloud Platform.
+                Memimpin perancangan dan operasional data platform berskala besar, pipeline streaming &amp; orkestrasi terdistribusi, machine learning, serta platform AI generatif (RAG, Multi-Agent, Document Comparison) di lintas industri: Multifinance, Retail, Transportation, Marketing, dan Procurement.
               </p>
               <ul class="dot-list">
-                <li data-i18n="exp_smartnet_h_ml" data-i18n-html="true">
-                  <strong>Predictive Maintenance (ML):</strong> Mengekstraksi foto odometer & plat nomor menjadi data tabular untuk memprediksi kebutuhan penggantian spare part dan oli motor — berjalan on-premise dengan Python.
+                <li data-i18n="exp_smartnet_h_mf" data-i18n-html="true">
+                  <strong>Multifinance (Payment &amp; Fraud DWH):</strong> Membangun pipeline streaming Dataflow (12 sumber Pub/Sub, 1,6 jt tx/hari), fitur velocity fraud real-time (&lt;2s P95), rekonsiliasi bank otomatis Cloud Composer + Spark (D+1), dan BigQuery Medallion DWH.
                 </li>
-                <li data-i18n="exp_smartnet_h1" data-i18n-html="true">
-                  <strong>Distributed Multi-Agent Generative AI System:</strong> Merancang sistem agen otonom di GCP (Cloud Run, ADK, MCP) yang mengagregasi analitik BigQuery, API finansial eksternal, dan model Gemini/Imagen untuk kampanye pemasaran lokal.
+                <li data-i18n="exp_smartnet_h_retail" data-i18n-html="true">
+                  <strong>Retail (Streaming DWH &amp; Predictive Maintenance):</strong> Merancang ingestion real-time 1.200 toko (~100 GB/bln) via Dataflow ke BigQuery dengan monitoring Grafana, serta pipeline Python on-premise (OCR odometer &amp; plat nomor) untuk prediksi servis spare part motor.
                 </li>
-                <li data-i18n="exp_smartnet_h2" data-i18n-html="true">
-                  <strong>Large-scale ETL & Ingestion:</strong> Merancang pipeline ETL pengolah 1TB+ data dari Firebase ke BigQuery, serta mengefisiensikan real-time ingestion menggunakan Pub/Sub dan Dataflow dengan transformasi in-flight untuk mereduksi overhead penyimpanan.
+                <li data-i18n="exp_smartnet_h_trans" data-i18n-html="true">
+                  <strong>Transportation (Train Ticket App DWH):</strong> Merancang BigQuery Medallion &amp; Star Schema (~100 GB/hari) untuk aplikasi pemesanan tiket kereta (10M+ unduhan), mengintegrasikan analitik Firebase (Fase 1–2) dan data transaksi toko (Fase 3) ke Looker Studio.
+                </li>
+                <li data-i18n="exp_smartnet_h_mkt" data-i18n-html="true">
+                  <strong>Marketing (Multi-Agent GenAI &amp; RAG):</strong> Mengembangkan sistem multi-agent otonom di GCP (Cloud Run, ADK, MCP) yang menggabungkan analitik BigQuery, Vertex AI Search RAG, SharePoint/OneDrive, serta model Gemini/Imagen untuk kampanye pemasaran.
+                </li>
+                <li data-i18n="exp_smartnet_h_proc" data-i18n-html="true">
+                  <strong>Procurement (AI Assistant Platform):</strong> Membangun platform AI end-to-end (FastAPI, LangChain/LangGraph, Qdrant, Docling, Qwen3 self-host) untuk RAG dokumen pengadaan (~3.000 dok/bln), perbandingan kontrak otomatis (-60% waktu review), STT/TTS meeting, dan generasi diagram.
                 </li>
               </ul>
               <a href="experience-smartnet.html" class="link-detail" id="linkDetailSmartnet">
@@ -265,9 +271,9 @@
     </div>
   </footer>
 
-  <script src="js/translations.js?v=20261201_v2"></script>
-  <script src="js/i18n/core-id.js?v=20261201_v2"></script>
-  <script src="js/i18n/core-en.js?v=20261201_v2"></script>
-  <script src="js/main.js?v=20261201_v2"></script>
+  <script src="js/translations.js?v=20261201_v5"></script>
+  <script src="js/i18n/core-id.js?v=20261201_v5"></script>
+  <script src="js/i18n/core-en.js?v=20261201_v5"></script>
+  <script src="js/main.js?v=20261201_v5"></script>
 </body>
 </html>
