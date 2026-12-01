@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css?v=20261126_v2">
+  <link rel="stylesheet" href="css/style.css?v=20261201_v1">
 </head>
 <body>
 
@@ -66,7 +66,7 @@
         <!-- Accordion Controls Toolbar -->
         <div class="usecase-accordion-toolbar">
           <div class="usecase-count-info">
-            <span class="usecase-count-pill" data-i18n="usecases_count_pill">5 Studi Kasus End-to-End</span>
+            <span class="usecase-count-pill" data-i18n="usecases_count_pill">6 Studi Kasus End-to-End</span>
             <span data-i18n="usecase_open_hint">Klik judul kasus untuk melihat detail</span>
           </div>
           <div class="usecase-toolbar-actions">
@@ -145,7 +145,7 @@
                       <!-- Section 1: Overview & Project Scope -->
                       <div class="flow-section">
                         <h4 class="flow-section-heading">1. Ringkasan &amp; Ruang Lingkup Proyek</h4>
-                        <p class="flow-item" style="padding-left: 0; margin-bottom: 0.5rem;">
+                        <p class="flow-intro">
                           Arsitektur data end-to-end berskala besar yang menyerap transaksi pembayaran dan pembiayaan, event aplikasi, file settlement bank mitra, serta master data merchant/partner ke dalam <strong>BigQuery Medallion Data Warehouse</strong>—dilengkapi deteksi fraud near real-time, rekonsiliasi harian otomatis, observabilitas proaktif, dan penyajian BI tepercaya. <em>(Nama perusahaan dianonimkan menjadi "Multifinance"; angka bersifat ilustratif).</em>
                         </p>
                         <ul class="flow-list">
@@ -233,27 +233,27 @@
                         </div>
 
                         <ul class="flow-list">
-                          <li class="flow-item"><strong>1. Ingestion (Pub/Sub &amp; Datastream):</strong> Event aplikasi dan webhook mendarat di topik Pub/Sub. Datastream menangkap perubahan PostgreSQL via CDC. File bank mitra diambil oleh Cloud Composer.</li>
-                          <li class="flow-item"><strong>2. Stream Processing (Dataflow):</strong> Membaca dari Pub/Sub, menyimpan raw record di Cloud Storage data lake, memuat layer BigQuery Bronze dengan in-flight cleansing &amp; deduplikasi, serta mempublikasikan fitur fraud real-time ke topik <code>fraud-features</code> untuk layanan scoring.</li>
-                          <li class="flow-item"><strong>3. Data Jobs (Dataflow / Dataproc Serverless / Dataform):</strong> Transformasi Cleansing (Bronze ke Silver) dan Business Logic (Silver ke Gold), termasuk job rekonsiliasi harian.</li>
+                          <li class="flow-item"><strong>Ingestion (Pub/Sub &amp; Datastream):</strong> Event aplikasi dan webhook mendarat di topik Pub/Sub. Datastream menangkap perubahan PostgreSQL via CDC. File bank mitra diambil oleh Cloud Composer.</li>
+                          <li class="flow-item"><strong>Stream Processing (Dataflow):</strong> Membaca dari Pub/Sub, menyimpan raw record di Cloud Storage data lake, memuat layer BigQuery Bronze dengan in-flight cleansing &amp; deduplikasi, serta mempublikasikan fitur fraud real-time ke topik <code>fraud-features</code> untuk layanan scoring.</li>
+                          <li class="flow-item"><strong>Data Jobs (Dataflow / Dataproc Serverless / Dataform):</strong> Transformasi Cleansing (Bronze ke Silver) dan Business Logic (Silver ke Gold), termasuk job rekonsiliasi harian.</li>
                           <li class="flow-item">
-                            <strong>4. Medallion Layers (BigQuery):</strong>
+                            <strong>Medallion Layers (BigQuery):</strong>
                             <ul class="flow-sublist">
                               <li class="flow-subitem"><strong>Bronze:</strong> Event mentah persis seperti diterima dari seluruh sumber, termasuk penanda DELETE.</li>
                               <li class="flow-subitem"><strong>Silver:</strong> Data bersih, terdeduplikasi, bertipe data tepat, dan sudah dilakukan masking PII.</li>
                               <li class="flow-subitem"><strong>Gold:</strong> Data mart terkurasi (GMV, success rate per kanal, performa MDR, hasil rekonsiliasi, outcome fraud).</li>
                             </ul>
                           </li>
-                          <li class="flow-item"><strong>5. Serving:</strong> Layer Gold menyuplai Looker / Looker Studio serta Vertex AI Feature Store untuk model fraud dan credit scoring merchant.</li>
-                          <li class="flow-item"><strong>6. Governance &amp; Monitoring:</strong> Google Cloud Dataplex dan Data Catalog untuk tata kelola terpusat, lineage, dan kontrol akses; Cloud Monitoring, Cloud Logging, dan Grafana untuk kesehatan pipeline.</li>
-                          <li class="flow-item"><strong>7. Delivery:</strong> Layer Gold menggerakkan dashboard eksekutif, laporan keuangan, tim risiko/fraud, serta aplikasi bisnis hilir.</li>
+                          <li class="flow-item"><strong>Serving:</strong> Layer Gold menyuplai Looker / Looker Studio serta Vertex AI Feature Store untuk model fraud dan credit scoring merchant.</li>
+                          <li class="flow-item"><strong>Governance &amp; Monitoring:</strong> Google Cloud Dataplex dan Data Catalog untuk tata kelola terpusat, lineage, dan kontrol akses; Cloud Monitoring, Cloud Logging, dan Grafana untuk kesehatan pipeline.</li>
+                          <li class="flow-item"><strong>Delivery:</strong> Layer Gold menggerakkan dashboard eksekutif, laporan keuangan, tim risiko/fraud, serta aplikasi bisnis hilir.</li>
                         </ul>
                       </div>
 
                       <!-- Section 3: Detailed Implementation -->
                       <div class="flow-section">
                         <h4 class="flow-section-heading">3. Detail Implementasi Teknis</h4>
-                        <p class="flow-item" style="padding-left: 0; margin-bottom: 0.5rem;">
+                        <p class="flow-intro">
                           <strong>3.1 Dataflow Streaming Pipeline (12 Sumber Data):</strong> Satu streaming job Dataflow terpadu menangani 12 sumber data (transaksi, refund, settlement, webhook per kanal, event perangkat), masing-masing dengan subscription Pub/Sub dan tabel BigQuery Bronze tersendiri berbasis loop konfigurasi.
                         </p>
 
@@ -316,7 +316,7 @@
                             <strong>Keputusan Desain Kunci Dataflow:</strong> Single multi-stream job (hemat biaya fixed worker 1x vs 12x), mode <em>exactly-once</em> dengan penulisan idempoten via Storage Write API, deduplikasi stateful terhadap pengiriman webhook berulang, autoscaling saat promo/tanggal gajian/jatuh tempo cicilan, preservasi histori DELETE &amp; refund, serta proteksi PII (tokenisasi kartu &amp; hashing device ID via Cloud DLP / Cloud KMS).
                           </li>
                           <li class="flow-item">
-                            <strong>3.2 Pipeline Rekonsiliasi Harian (Cloud Composer + Dataproc Serverless Spark):</strong>
+                            <strong>Pipeline Rekonsiliasi Harian (Cloud Composer + Dataproc Serverless Spark):</strong>
                             <ul class="flow-sublist">
                               <li class="flow-subitem"><strong>Fetch &amp; Parse:</strong> Cloud Composer SFTP Sensor mengunduh file bank ke Cloud Storage dengan retry/alerting keterlambatan, lalu diparsing oleh adapter khusus per bank (CSV, fixed-width, TXT) ke skema kanonik.</li>
                               <li class="flow-subitem"><strong>Normalize, Match &amp; Classify:</strong> Spark menstandardisasi zona waktu (UTC ke WIB), mata uang, dan referensi, mencocokkan <code>fact_transaction</code> berdasarkan <code>channel_reference</code>, nominal, dan tanggal, serta mengklasifikasikan status (<em>matched</em>, <em>amount mismatch</em>, <em>missing in bank</em>, <em>missing internal</em>, <em>duplicate</em>).</li>
@@ -324,7 +324,7 @@
                             </ul>
                           </li>
                           <li class="flow-item">
-                            <strong>3.3 Model Data Star Schema:</strong> Tabel fakta (<code>fact_transaction</code>, <code>fact_settlement</code>, <code>fact_reconciliation</code>, <code>fact_fraud_event</code>) dan dimensi (<code>dim_merchant</code> SCD Type 2 untuk tier/MDR/KYC, <code>dim_payment_channel</code>, <code>dim_date</code>, <code>dim_customer_device</code>, <code>dim_bank_partner</code>) yang dipartisi per tanggal transaksi dan di-cluster berdasarkan <code>merchant_id</code>.
+                            <strong>Model Data Star Schema:</strong> Tabel fakta (<code>fact_transaction</code>, <code>fact_settlement</code>, <code>fact_reconciliation</code>, <code>fact_fraud_event</code>) dan dimensi (<code>dim_merchant</code> SCD Type 2 untuk tier/MDR/KYC, <code>dim_payment_channel</code>, <code>dim_date</code>, <code>dim_customer_device</code>, <code>dim_bank_partner</code>) yang dipartisi per tanggal transaksi dan di-cluster berdasarkan <code>merchant_id</code>.
                           </li>
                         </ul>
                       </div>
@@ -501,7 +501,7 @@
                       <!-- Section 1: Overview & Yang Saya Bangun -->
                       <div class="flow-section">
                         <h4 class="flow-section-heading">1. Ringkasan &amp; Ruang Lingkup Proyek</h4>
-                        <p class="flow-item" style="padding-left: 0; margin-bottom: 0.5rem;">
+                        <p class="flow-intro">
                           Arsitektur data streaming berskala besar end-to-end yang menyerap data transaksi kasir toko dan master data cabang ke dalam BigQuery Medallion Data Warehouse, dilengkapi sistem observabilitas proaktif dan penyajian BI real-time.
                         </p>
                         <ul class="flow-list">
@@ -547,16 +547,16 @@
 
                         <ul class="flow-list">
                           <li class="flow-item">
-                            <strong>1. Ingestion (Pub/Sub &amp; Datastream):</strong> Stream App mengirim transaksi kasir real-time ke topik Pub/Sub. Datastream menangkap perubahan CDC master data cabang ke BigQuery.
+                            <strong>Ingestion (Pub/Sub &amp; Datastream):</strong> Stream App mengirim transaksi kasir real-time ke topik Pub/Sub. Datastream menangkap perubahan CDC master data cabang ke BigQuery.
                           </li>
                           <li class="flow-item">
-                            <strong>2. Stream Processing (Dataflow Raw Ingestion):</strong> Membaca Pub/Sub, mendaratkan data mentah ke Cloud Storage Data Lake, dan memuat ke Bronze Layer BigQuery dengan pembersihan in-flight dan deduplikasi. Event bronze juga dipublikasikan ke Bronze Topics (Pub/Sub).
+                            <strong>Stream Processing (Dataflow Raw Ingestion):</strong> Membaca Pub/Sub, mendaratkan data mentah ke Cloud Storage Data Lake, dan memuat ke Bronze Layer BigQuery dengan pembersihan in-flight dan deduplikasi. Event bronze juga dipublikasikan ke Bronze Topics (Pub/Sub).
                           </li>
                           <li class="flow-item">
-                            <strong>3. Data Jobs (Dataflow):</strong> Transformasi Cleansing (bronze ke silver, dibangun mandiri) dan Transformasi Business Logic (silver ke gold).
+                            <strong>Data Jobs (Dataflow):</strong> Transformasi Cleansing (bronze ke silver, dibangun mandiri) dan Transformasi Business Logic (silver ke gold).
                           </li>
                           <li class="flow-item">
-                            <strong>4. Medallion Layers (BigQuery):</strong>
+                            <strong>Medallion Layers (BigQuery):</strong>
                             <ul class="flow-sublist">
                               <li class="flow-subitem"><strong>Bronze:</strong> Raw events transaksi langsung dari toko.</li>
                               <li class="flow-subitem"><strong>Silver:</strong> Data bersih dan tervalidasi setelah deduplikasi.</li>
@@ -564,13 +564,13 @@
                             </ul>
                           </li>
                           <li class="flow-item">
-                            <strong>5. Stock Data Path:</strong> Khusus data stok disalurkan melalui Silver Topics (Pub/Sub) ke target RDBMS operasional (DB App metadata dan DB Stock Monitor) untuk mendukung sistem aplikasi lain.
+                            <strong>Stock Data Path:</strong> Khusus data stok disalurkan melalui Silver Topics (Pub/Sub) ke target RDBMS operasional (DB App metadata dan DB Stock Monitor) untuk mendukung sistem aplikasi lain.
                           </li>
                           <li class="flow-item">
-                            <strong>6. Governance &amp; Monitoring:</strong> Dataplex untuk tata kelola data terpusat; Grafana untuk monitoring kesehatan pipeline dan transmisi data 1.200 gerai toko.
+                            <strong>Governance &amp; Monitoring:</strong> Dataplex untuk tata kelola data terpusat; Grafana untuk monitoring kesehatan pipeline dan transmisi data 1.200 gerai toko.
                           </li>
                           <li class="flow-item">
-                            <strong>7. Delivery:</strong> Gold Layer menyuplai dashboards, reporting analitik (BI), dan konsumsi aplikasi bisnis lainnya.
+                            <strong>Delivery:</strong> Gold Layer menyuplai dashboards, reporting analitik (BI), dan konsumsi aplikasi bisnis lainnya.
                           </li>
                         </ul>
                       </div>
@@ -578,7 +578,7 @@
                       <!-- Section 3: Dataflow Streaming Pipeline In Detail -->
                       <div class="flow-section">
                         <h4 class="flow-section-heading">3. Detail Implementasi: Pipeline Streaming Dataflow</h4>
-                        <p class="flow-item" style="padding-left: 0; margin-bottom: 0.5rem;">
+                        <p class="flow-intro">
                           Satu streaming Dataflow job terpadu menangani <strong>10 tabel sumber dari 2 tipe toko (total 20 subscription Pub/Sub dan 20 tabel BigQuery bronze)</strong>. Pipeline dibangun secara dinamis berbasis loop konfigurasi tanpa perlu deploy job terpisah per tabel.
                         </p>
 
@@ -635,7 +635,7 @@
                           <li class="flow-item">
                             <strong>Keputusan Desain Kunci:</strong>
                             <ul class="flow-sublist">
-                              <li class="flow-subitem"><strong>1 Job Terpadu:</strong> Shared workers (<code>n2-standard-4</code>, autoscaling 1–4, Streaming Engine) membuat biaya fixed per-job hanya dibayar 1 kali dibanding 20 job terpisah.</li>
+                              <li class="flow-subitem"><strong>Satu Job Terpadu:</strong> Shared workers (<code>n2-standard-4</code>, autoscaling 1–4, Streaming Engine) membuat biaya fixed per-job hanya dibayar 1 kali dibanding 20 job terpisah.</li>
                               <li class="flow-subitem"><strong>At-least-once Delivery by Design:</strong> Menjamin zero data loss saat jaringan toko tidak stabil; potensi duplikasi diselesaikan oleh stateful dedup berbasis sequence number.</li>
                               <li class="flow-subitem"><strong>Stateful Deduplication:</strong> Menjamin urutan data; record out-of-order atau late data tidak akan menimpa data yang lebih mutakhir.</li>
                               <li class="flow-subitem"><strong>Retry Under Load:</strong> Pipeline melakukan retry otomatis saat worker mencapai beban maksimal, mencegah data terbuang pada jam sibuk.</li>
@@ -652,7 +652,7 @@
                       <!-- Section 4: Grafana Monitoring -->
                       <div class="flow-section">
                         <h4 class="flow-section-heading">4. Lapisan Observabilitas &amp; Monitoring Grafana</h4>
-                        <p class="flow-item" style="padding-left: 0; margin-bottom: 0.5rem;">
+                        <p class="flow-intro">
                           Layer monitoring dan alerting real-time yang dirancang untuk mengawasi integritas aliran data dari seluruh 1.200 toko, menjawab 4 pilar utama:
                         </p>
 
@@ -779,7 +779,7 @@
                   <!-- Section 1: Overview & Yang Saya Bangun -->
                   <div class="flow-section">
                     <h4 class="flow-section-heading">1. Ringkasan &amp; Ruang Lingkup Proyek</h4>
-                    <p class="flow-item" style="padding-left: 0; margin-bottom: 0.5rem;">
+                    <p class="flow-intro">
                       Data warehouse BigQuery berskala enterprise menggunakan <strong>Medallion Architecture</strong> untuk aplikasi pemesanan tiket kereta terkemuka di Indonesia (10M+ unduhan di Google Play Store). Sistem ini mengolah sekitar <strong>100 GB event analitik per hari</strong> yang diekspor dari Firebase Analytics, memodelkannya menjadi data marts berformat <strong>Star Schema</strong> pada layer Gold, dan menyajikan dashboard Looker Studio interaktif untuk pemantauan perjalanan pengguna (<em>user journey</em>). Proyek ini diselesaikan secara kolaboratif dalam tim (<em>team project</em>).
                     </p>
                     <ul class="flow-list">
@@ -828,11 +828,11 @@
                     </div>
 
                     <ul class="flow-list">
-                      <li class="flow-item"><strong>1. Ingestion:</strong> Event pengguna diserap via ekspor native Firebase ke BigQuery pada skala ~100 GB per hari.</li>
-                      <li class="flow-item"><strong>2. Bronze Layer:</strong> Mendaratkan raw events apa adanya (<em>as-is</em>) tanpa modifikasi, menjamin auditabilitas dan kemampuan melacak kembali (<em>traceability</em>) angka ke event mentah aslinya.</li>
-                      <li class="flow-item"><strong>3. Silver Layer:</strong> Transformasi pembersihan dan standardisasi data: flattening skema array bersarang (<em>unnesting</em>), deduplikasi rekaman ganda, serta pengelompokan (<em>clustering</em>) event.</li>
-                      <li class="flow-item"><strong>4. Gold Layer:</strong> Data marts bisnis siap pakai dengan Star Schema (tabel fakta dan tabel dimensi) yang dioptimasi untuk kueri cepat tanpa kalkulasi berulang.</li>
-                      <li class="flow-item"><strong>5. Delivery:</strong> Dashboard Looker Studio &amp; Looker Studio Pro menyajikan visualisasi user journey tiket secara real-time dan terpercaya.</li>
+                      <li class="flow-item"><strong>Ingestion:</strong> Event pengguna diserap via ekspor native Firebase ke BigQuery pada skala ~100 GB per hari.</li>
+                      <li class="flow-item"><strong>Bronze Layer:</strong> Mendaratkan raw events apa adanya (<em>as-is</em>) tanpa modifikasi, menjamin auditabilitas dan kemampuan melacak kembali (<em>traceability</em>) angka ke event mentah aslinya.</li>
+                      <li class="flow-item"><strong>Silver Layer:</strong> Transformasi pembersihan dan standardisasi data: flattening skema array bersarang (<em>unnesting</em>), deduplikasi rekaman ganda, serta pengelompokan (<em>clustering</em>) event.</li>
+                      <li class="flow-item"><strong>Gold Layer:</strong> Data marts bisnis siap pakai dengan Star Schema (tabel fakta dan tabel dimensi) yang dioptimasi untuk kueri cepat tanpa kalkulasi berulang.</li>
+                      <li class="flow-item"><strong>Delivery:</strong> Dashboard Looker Studio &amp; Looker Studio Pro menyajikan visualisasi user journey tiket secara real-time dan terpercaya.</li>
                     </ul>
                   </div>
 
@@ -857,7 +857,7 @@
                         <li class="flow-item"><strong>Transport Layer:</strong> Android Transport Layer dan Apple Push Notification service (APNs) menyalurkan pesan ke backend Firebase.</li>
                         <li class="flow-item"><strong>Firebase Analytics Backend:</strong> Memvalidasi dan mengekspor payload event langsung ke Google BigQuery.</li>
                         <li class="flow-item"><strong>Warehouse &amp; ML:</strong> Data dikelola dalam Data Marts terstruktur, diperkaya metadata via Data Catalog, dan diorkestrasi Cloud Composer untuk pemodelan prediktif BigQuery ML.</li>
-                        <li class="flow-item"><strong>3 Dashboard Looker Studio:</strong> Menghasilkan <em>Marketing Dashboard</em>, <em>Users Monitoring Dashboard</em>, dan <em>Application Dashboard</em> untuk analisis konversi tiket.</li>
+                        <li class="flow-item"><strong>Tiga Dashboard Looker Studio:</strong> Menghasilkan <em>Marketing Dashboard</em>, <em>Users Monitoring Dashboard</em>, dan <em>Application Dashboard</em> untuk analisis konversi tiket.</li>
                       </ul>
                     </div>
 
@@ -1218,6 +1218,355 @@
             </div>
           </div>
 
+          <!-- Case Study 6: Procurement AI Assistant -->
+          <div class="usecase-accordion-item" id="procurement-ai-assistant">
+            <button type="button" class="usecase-accordion-header" id="header-case-procurement" aria-expanded="false" aria-controls="body-case-procurement">
+              <div class="usecase-header-left">
+                <div class="usecase-badge-row">
+                  <span class="industry-pill" data-i18n="industry_procurement">Procurement</span>
+                  <span class="stat-pill" data-i18n="usecase_proc_badge">RAG · LangGraph · Speech &amp; Diagram AI</span>
+                </div>
+                <h3 class="usecase-accordion-title" data-i18n="usecase_proc_title">6. Procurement AI Assistant: RAG, Document Comparison, Speech &amp; Diagram Generation</h3>
+                <p class="usecase-accordion-summary" data-i18n="usecase_proc_summary">Platform AI end-to-end berbasis FastAPI + LangChain/LangGraph dan model self-host (Qwen3, Qdrant, Docling, faster-whisper) untuk tanya jawab dokumen pengadaan (~3.000 dok/bulan), perbandingan kontrak otomatis, notulen meeting suara, dan generasi diagram teknis.</p>
+              </div>
+              <div class="usecase-header-right">
+                <span class="usecase-status-hint">Lihat Detail</span>
+                <span class="usecase-chevron">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </span>
+              </div>
+            </button>
+
+            <div class="usecase-accordion-body" id="body-case-procurement" role="region" aria-labelledby="header-case-procurement">
+              <div class="usecase-accordion-body-inner">
+                <div class="architecture-card" style="margin-top: 0.75rem;">
+                  <div class="architecture-card-header">
+                    <h4 class="architecture-card-title"><span data-i18n="usecase_proc_arch_title">High-Level Architecture (Procurement AI Assistant: RAG, Comparison, Speech &amp; Diagram)</span></h4>
+                  </div>
+
+                  <div class="diagram-preview-box" data-lightbox-src="assets/procurement-ai-high-level-architecture.webp" data-lightbox-caption-key="usecase_proc_title" role="button" tabindex="0" aria-label="Perbesar diagram Procurement AI Assistant">
+                    <img src="assets/procurement-ai-high-level-architecture.webp" alt="High-Level Architecture: Procurement AI Assistant" class="diagram-preview-img" loading="lazy">
+                    <div class="diagram-zoom-hint">
+                      <span data-i18n="diagram_zoom_hint">Klik untuk memperbesar diagram</span>
+                    </div>
+                  </div>
+
+                  <div class="architecture-card-body" data-i18n="usecase_proc_details" data-i18n-html="true">
+                    <div class="flow-breakdown">
+                      <!-- Overview Meta Grid -->
+                      <div class="flow-meta-grid">
+                        <div class="flow-meta-box">
+                          <div class="flow-meta-label">Skala Dokumen</div>
+                          <div class="flow-meta-value">&plusmn;3.000 Dok / Bulan</div>
+                          <div class="flow-meta-desc">RFP/RFQ, penawaran, kontrak, PO, SLA</div>
+                        </div>
+                        <div class="flow-meta-box">
+                          <div class="flow-meta-label">Latensi &amp; Akurasi RAG</div>
+                          <div class="flow-meta-value">&lt; 1,5s TTFT (P95)</div>
+                          <div class="flow-meta-desc">Faithfulness &ge; 0,92 · Diff F1 &ge; 0,88</div>
+                        </div>
+                        <div class="flow-meta-box">
+                          <div class="flow-meta-label">Efisiensi Review</div>
+                          <div class="flow-meta-value">-60% Waktu Review</div>
+                          <div class="flow-meta-desc">Paket tender dari 2–3 hari ke &lt; 1 hari</div>
+                        </div>
+                        <div class="flow-meta-box">
+                          <div class="flow-meta-label">Core AI Stack</div>
+                          <div class="flow-meta-value">FastAPI &amp; LangGraph</div>
+                          <div class="flow-meta-desc">Qwen3 vLLM, Qdrant Hybrid, Docling, Airflow</div>
+                        </div>
+                      </div>
+
+                      <!-- Section 1: Overview & Project Scope -->
+                      <div class="flow-section">
+                        <h4 class="flow-section-heading">1. Ringkasan &amp; Ruang Lingkup Proyek</h4>
+                        <p class="flow-intro">
+                          Platform AI end-to-end yang mengubah dokumen pengadaan (RFP/RFQ, penawaran vendor, kontrak, PO, SLA, kebijakan) menjadi <strong>knowledge base yang bisa ditanyakan</strong>, dibandingkan secara otomatis, diakses lewat suara, dan divisualisasikan sebagai diagram—dilengkapi ingestion pipeline terjadwal, evaluasi kualitas otomatis, observability proaktif, serta kontrol akses sampai level dokumen. <em>(Nama perusahaan dianonimkan menjadi "Enterprise"; angka bersifat ilustratif).</em>
+                        </p>
+                        <ul class="flow-list">
+                          <li class="flow-item">
+                            <strong>Komponen yang saya bangun:</strong>
+                            <ul class="flow-sublist">
+                              <li class="flow-subitem"><strong>Document Ingestion &amp; Knowledge Layer:</strong> Pipeline Airflow + Celery + Docling yang membaca PDF, DOCX, XLSX, dan scan (OCR), melakukan <em>structural chunking</em> per klausul, masking PII, embedding dense + sparse, lalu upsert ke Qdrant dengan metadata dan ACL.</li>
+                              <li class="flow-subitem"><strong>RAG Query Service (FastAPI + LangChain LCEL):</strong> Tanya jawab dengan hybrid retrieval, reranking, sitasi halaman/klausul, guardrail grounding, dan streaming jawaban via SSE.</li>
+                              <li class="flow-subitem"><strong>Document Comparison Engine (LangGraph):</strong> Perbandingan 2–5 dokumen (versi kontrak, vendor vs vendor, dokumen vs kebijakan) sampai level klausul, dengan diff numerik deterministik, risk scoring, dan export DOCX/XLSX.</li>
+                              <li class="flow-subitem"><strong>Speech Service (STT &amp; TTS):</strong> Transkripsi realtime dan batch (<code>faster-whisper</code>) dengan glosarium istilah procurement, ringkasan meeting yang diindeks ke RAG, serta pembacaan jawaban (Piper TTS).</li>
+                              <li class="flow-subitem"><strong>Diagram Generation Service:</strong> Prompt atau dokumen menjadi flowchart dan system design (Mermaid / draw.io XML) dengan validasi sintaks, <em>self-repair loop</em>, render SVG/PNG, dan versioning.</li>
+                              <li class="flow-subitem"><strong>LLMOps &amp; Observability:</strong> Dashboard dan alerting di Prometheus, Grafana, OpenTelemetry, dan Langfuse untuk kualitas jawaban, latensi, biaya token, backlog ingestion, dan kesehatan job.</li>
+                            </ul>
+                          </li>
+                        </ul>
+
+                        <div class="flow-table-responsive" style="margin-top: 0.75rem;">
+                          <table class="flow-table">
+                            <thead>
+                              <tr>
+                                <th>Kondisi Awal</th>
+                                <th>Dampak</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>&plusmn;3.000 dokumen pengadaan baru/bulan tersebar di email, shared drive, dan ERP</td>
+                                <td>Informasi sulit ditemukan, bergantung pada ingatan individu</td>
+                              </tr>
+                              <tr>
+                                <td>Perbandingan penawaran vendor dilakukan manual di Excel dan Word</td>
+                                <td>Review 1 paket tender rata-rata 2–3 hari kerja, klausul kritis mudah terlewat</td>
+                              </tr>
+                              <tr>
+                                <td>Kontrak direvisi berkali-kali tanpa ringkasan perubahan yang konsisten</td>
+                                <td>Risiko penalti, liability, dan termin pembayaran berubah tanpa disadari</td>
+                              </tr>
+                              <tr>
+                                <td>Meeting negosiasi vendor dicatat manual</td>
+                                <td>Action item dan komitmen vendor hilang atau tidak terdokumentasi</td>
+                              </tr>
+                              <tr>
+                                <td>Diagram proses dan arsitektur dibuat manual dengan format berbeda-beda</td>
+                                <td>Dokumentasi tidak seragam dan cepat usang</td>
+                              </tr>
+                              <tr>
+                                <td>Percobaan awal memakai chatbot generik</td>
+                                <td>Jawaban tanpa sumber, risiko halusinasi dan kebocoran data sensitif</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+
+                      <!-- Section 2: End-to-End Architecture Flow -->
+                      <div class="flow-section">
+                        <h4 class="flow-section-heading">2. Alur Arsitektur End-to-End</h4>
+                        <div class="flow-table-responsive">
+                          <table class="flow-table">
+                            <thead>
+                              <tr>
+                                <th>Sumber Data</th>
+                                <th>Deskripsi</th>
+                                <th>Jalur Masuk ke Platform</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td><strong>Upload Manual (Web UI)</strong></td>
+                                <td>PDF, DOCX, XLSX, gambar scan dari user Procurement</td>
+                                <td><code>POST /documents</code> (FastAPI) ke MinIO, job ke Celery via Redis</td>
+                              </tr>
+                              <tr>
+                                <td><strong>SharePoint / Shared Drive</strong></td>
+                                <td>Repository kontrak, template, dan kebijakan pengadaan</td>
+                                <td>Airflow DAG terjadwal dengan deteksi perubahan (hash)</td>
+                              </tr>
+                              <tr>
+                                <td><strong>ERP / e-Procurement (read-only)</strong></td>
+                                <td>Master vendor, PO, data kategori</td>
+                                <td>Connector Airflow ke PostgreSQL (metadata dan klausul terstruktur)</td>
+                              </tr>
+                              <tr>
+                                <td><strong>Email Vendor (attachment)</strong></td>
+                                <td>Penawaran dan addendum</td>
+                                <td>Ingestion mailbox terkelola, lampiran masuk ke pipeline yang sama</td>
+                              </tr>
+                              <tr>
+                                <td><strong>Audio Meeting / Voice Input</strong></td>
+                                <td>Rekaman negosiasi atau dikte pertanyaan</td>
+                                <td>Upload file (batch) atau WebSocket (realtime) ke Speech Service</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+
+                        <ul class="flow-list">
+                          <li class="flow-item"><strong>Ingestion (FastAPI, Airflow, Celery):</strong> Dokumen divalidasi (tipe, ukuran, antivirus), disimpan ke MinIO, dicatat di PostgreSQL berstatus <code>QUEUED</code>, lalu diproses worker secara asinkron.</li>
+                          <li class="flow-item"><strong>Parsing &amp; Enrichment (Docling / Celery):</strong> Ekstraksi layout, tabel, dan OCR. Dokumen dipecah per pasal/klausul, PII dimasking, tiap chunk diberi ringkasan konteks dokumen (<em>contextual retrieval</em>).</li>
+                          <li class="flow-item"><strong>Indexing (Qdrant &amp; PostgreSQL):</strong> Embedding dense (Qwen3-Embedding) + sparse (BM25) masuk Qdrant dengan payload <code>doc_id</code>, <code>vendor</code>, <code>tahun</code>, <code>acl_groups</code>. Klausul terstruktur dan metadata masuk PostgreSQL.</li>
+                          <li class="flow-item"><strong>Serving Layers (FastAPI + LangChain/LangGraph):</strong> RAG (query rewriting, hybrid search, rerank, generasi bersitasi), Comparison (workflow LangGraph: alignment, diff, risk scoring, report), Speech (STT/TTS terhubung ke RAG), dan Diagram (LLM &rarr; DSL &rarr; validasi &rarr; render).</li>
+                          <li class="flow-item"><strong>Presentation (Next.js):</strong> Chat, tampilan perbandingan berdampingan, voice button, dan diagram viewer/editor.</li>
+                          <li class="flow-item"><strong>Governance &amp; Monitoring:</strong> Keycloak (OIDC/RBAC), audit log, OpenTelemetry, Prometheus, Grafana, dan Langfuse untuk trace per request.</li>
+                          <li class="flow-item"><strong>Delivery:</strong> Hasil dikonsumsi Buyer, Legal, Procurement Manager, dan Enterprise Architect, serta dapat diekspor (DOCX, XLSX, SVG, PNG, <code>.drawio</code>).</li>
+                        </ul>
+                      </div>
+
+                      <!-- Section 3: Detailed Implementation -->
+                      <div class="flow-section">
+                        <h4 class="flow-section-heading">3. Detail Implementasi Teknis</h4>
+                        <p class="flow-intro">
+                          <strong>3.1 Document Ingestion Pipeline (Airflow + Celery + Docling):</strong> Satu pipeline generik menangani seluruh jenis dokumen lewat konfigurasi <em>document profile</em> (RFP, penawaran, kontrak, kebijakan, notulen).
+                        </p>
+
+                        <div class="flow-table-responsive">
+                          <table class="flow-table">
+                            <thead>
+                              <tr>
+                                <th>Tahap</th>
+                                <th>Komponen</th>
+                                <th>Logika &amp; Fungsi Pemrosesan</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td><strong>1. Receive</strong></td>
+                                <td>FastAPI + MinIO</td>
+                                <td>Validasi tipe, ukuran, antivirus; file disimpan imutabel dan dihitung hash untuk deteksi duplikat.</td>
+                              </tr>
+                              <tr>
+                                <td><strong>2. Queue</strong></td>
+                                <td>Redis + Celery</td>
+                                <td>Job idempoten dengan idempotency key, retry dengan backoff, status real-time via WebSocket.</td>
+                              </tr>
+                              <tr>
+                                <td><strong>3. Parse</strong></td>
+                                <td>Docling / Unstructured + OCR</td>
+                                <td>Ekstraksi teks, heading, tabel, dan halaman; dokumen scan diproses OCR dengan skor kepercayaan.</td>
+                              </tr>
+                              <tr>
+                                <td><strong>4. Chunk</strong></td>
+                                <td>Structural Chunker</td>
+                                <td>Pemecahan per pasal/klausul/heading (400–800 token, overlap 10–15%), tabel utuh, relasi <em>parent-child</em> terjaga.</td>
+                              </tr>
+                              <tr>
+                                <td><strong>5. Sanitize</strong></td>
+                                <td>PII Masker (Presidio)</td>
+                                <td>Deteksi dan masking data pribadi sebelum embedding; seluruh model berjalan self-host di jaringan internal.</td>
+                              </tr>
+                              <tr>
+                                <td><strong>6. Enrich</strong></td>
+                                <td>Contextual Enrichment</td>
+                                <td>Tiap chunk diberi ringkasan konteks dokumen dan kategori klausul (harga, SLA, penalti, dll.).</td>
+                              </tr>
+                              <tr>
+                                <td><strong>7. Embed</strong></td>
+                                <td>Qwen3-Embedding-4B + BM25</td>
+                                <td>Embedding dense (1024 dim via MRL) + sparse multibahasa (ID/EN) dengan batching GPU.</td>
+                              </tr>
+                              <tr>
+                                <td><strong>8. Write &amp; DLQ</strong></td>
+                                <td>Qdrant + PostgreSQL</td>
+                                <td>Upsert idempoten ke Qdrant (payload ACL &amp; metadata) dan klausul terstruktur ke PostgreSQL; dokumen gagal masuk <code>ingestion_errors</code> tanpa menghentikan antrean.</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+
+                        <ul class="flow-list">
+                          <li class="flow-item"><strong>RAG Query Pipeline (FastAPI + LangChain LCEL):</strong> Input teks/STT &rarr; Query Rewriter &rarr; Filter ACL &amp; Metadata di level query vektor &rarr; Qdrant Hybrid Search (top-50) &rarr; <code>Qwen3-Reranker-4B</code> (top-6) &rarr; Sufficiency Check &rarr; Generasi <code>Qwen3.8-27B</code> (vLLM) wajib sitasi <code>[dokumen, hal., klausul]</code> &rarr; Guardrail Grounding &amp; PII &rarr; Streaming SSE.</li>
+                          <li class="flow-item"><strong>Document Comparison Pipeline (LangGraph):</strong> Pilih 2–5 dokumen (<em>version diff</em>, <em>vendor vs vendor</em>, <em>document vs policy</em>) &rarr; Load klausul &rarr; Normalisasi satuan/mata uang/tanggal &rarr; Alignment (Embedding + LLM Judge) &rarr; <strong>Diff numerik deterministik</strong> (angka &amp; tanggal tidak pernah dibandingkan oleh LLM) &rarr; Klasifikasi (ADDED/REMOVED/MODIFIED/SAME) &rarr; Risk Scoring (LOW/MEDIUM/HIGH) &rarr; Validasi Pydantic &amp; export DOCX/XLSX.</li>
+                          <li class="flow-item"><strong>Speech &amp; Diagram Pipelines:</strong> Audio diproses VAD + <code>faster-whisper large-v3</code> (glosarium procurement) + diarisasi <code>pyannote</code> + ringkasan terindeks ke RAG + Piper TTS. Diagram dihasilkan sebagai DSL (Mermaid / draw.io XML) dengan validasi sintaks, <em>self-repair loop</em> (maks 3x), logo SVG tertanam, dan render SVG/PNG berversi.</li>
+                          <li class="flow-item"><strong>Inferensi Self-Host:</strong> <code>Qwen3.8-27B</code> (vLLM, FP8), <code>Qwen3.6-35B-A3B</code> MoE (rewrite/enrichment), <code>Qwen3-Embedding-4B</code>, <code>Qwen3-Reranker-4B</code>, <code>faster-whisper large-v3</code>, dan Piper TTS.</li>
+                        </ul>
+                      </div>
+
+                      <!-- Section 4: Observability & Quality Gates -->
+                      <div class="flow-section">
+                        <h4 class="flow-section-heading">4. Lapisan Observabilitas, Quality Gates &amp; LLMOps</h4>
+                        <div class="flow-table-responsive">
+                          <table class="flow-table">
+                            <thead>
+                              <tr>
+                                <th>Pilar Monitor</th>
+                                <th>Pertanyaan yang Dijawab</th>
+                                <th>Metrik &amp; Visibilitas</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td><strong>Ingestion Health &amp; Freshness</strong></td>
+                                <td>Apakah dokumen baru sudah terindeks?</td>
+                                <td>Backlog antrean Celery, usia dokumen <code>QUEUED</code>, throughput per sumber (upload, SharePoint, email).</td>
+                              </tr>
+                              <tr>
+                                <td><strong>Parsing &amp; Data Quality</strong></td>
+                                <td>Apakah ekstraksi dokumen berkualitas?</td>
+                                <td>Skor OCR, tingkat gagal parse, jumlah dokumen di dead-letter, rasio tabel gagal diekstrak.</td>
+                              </tr>
+                              <tr>
+                                <td><strong>Retrieval &amp; Answer Quality</strong></td>
+                                <td>Apakah jawaban akurat &amp; berdasar?</td>
+                                <td>Faithfulness, context recall/precision (RAGAS pada golden set), rasio "tidak ditemukan", feedback user.</td>
+                              </tr>
+                              <tr>
+                                <td><strong>Comparison Accuracy</strong></td>
+                                <td>Apakah temuan perbandingan tepercaya?</td>
+                                <td>Precision/recall per kategori klausul, tingkat koreksi manual Legal, kegagalan validasi skema.</td>
+                              </tr>
+                              <tr>
+                                <td><strong>Latency, Speech &amp; Cost</strong></td>
+                                <td>Apakah sistem cepat &amp; terjangkau?</td>
+                                <td>TTFT &amp; latensi p50/p95/p99 per tahap, WER STT, utilisasi GPU, token usage &amp; biaya per fitur.</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                        <ul class="flow-list">
+                          <li class="flow-item"><strong>Alerting &amp; CI/CD Quality Gates:</strong> Alert instan via Email, Slack, dan PagerDuty/WhatsApp untuk backlog tinggi, p95 TTFT &gt; 2,5s, atau regresi metrik RAGAS/DeepEval (golden set 100–200 Q&amp;A). PR otomatis ditolak bila metrik utama turun melewati ambang atau gagal uji prompt injection &amp; ACL.</li>
+                        </ul>
+                      </div>
+
+                      <!-- Section 5: Problems Solved & Business Impact -->
+                      <div class="flow-section">
+                        <h4 class="flow-section-heading">5. Masalah yang Diselesaikan &amp; Dampak Bisnis</h4>
+                        <div class="flow-table-responsive">
+                          <table class="flow-table">
+                            <thead>
+                              <tr>
+                                <th>Masalah</th>
+                                <th>Solusi</th>
+                                <th>Dampak Terukur</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>Informasi pengadaan sulit ditemukan</td>
+                                <td>RAG hybrid retrieval dengan sitasi halaman/klausul</td>
+                                <td>Waktu pencarian turun dari <strong>&plusmn;45 menit menjadi &lt; 2 menit</strong></td>
+                              </tr>
+                              <tr>
+                                <td>Review penawaran vendor lambat &amp; manual</td>
+                                <td>Document Comparison berbasis LangGraph + diff numerik</td>
+                                <td>Waktu review tender turun <strong>&plusmn;60%</strong> (2–3 hari menjadi &lt; 1 hari)</td>
+                              </tr>
+                              <tr>
+                                <td>Klausul kritis terlewat saat negosiasi</td>
+                                <td>Alignment klausul + risk scoring terhadap kebijakan</td>
+                                <td>Deteksi perbedaan klausul <strong>F1 &ge; 0,88</strong>, perubahan berisiko tersorot otomatis</td>
+                              </tr>
+                              <tr>
+                                <td>Risiko halusinasi AI</td>
+                                <td>Wajib sitasi, sufficiency check, guardrail grounding</td>
+                                <td>Faithfulness <strong>&ge; 0,92</strong> pada golden set, jawaban tanpa sumber <strong>= 0</strong></td>
+                              </tr>
+                              <tr>
+                                <td>Notulen negosiasi tidak terdokumentasi</td>
+                                <td>STT on-prem + ringkasan + action item terindeks ke RAG</td>
+                                <td>Notulen tersedia <strong>&lt; 15 menit</strong> pasca-rekaman, WER <strong>&le; 10%</strong></td>
+                              </tr>
+                              <tr>
+                                <td>Dokumentasi proses tidak seragam</td>
+                                <td>Diagram generator berbasis DSL dengan validasi &amp; versioning</td>
+                                <td>Pembuatan diagram dari <strong>&plusmn;2 jam menjadi &lt; 5 menit</strong></td>
+                              </tr>
+                              <tr>
+                                <td>Kebocoran data sensitif &amp; biaya token</td>
+                                <td>ACL di level vektor, PII masking, Qwen self-host FP8 + routing A3B</td>
+                                <td>Akses lintas hak <strong>= 0</strong> (UU PDP) &amp; biaya per query turun <strong>&plusmn;30–40%</strong></td>
+                              </tr>
+                              <tr>
+                                <td>Kegagalan senyap &amp; regresi prompt/model</td>
+                                <td>Dead-letter queue, eval-driven CI gate, dan alerting proaktif</td>
+                                <td><strong>Zero silent ingestion failure</strong> dengan SLA layanan <strong>&ge; 99,5%</strong></td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
         </div>
       </section>
 
@@ -1253,7 +1602,11 @@
   </div>
 
   <!-- Scripts -->
-  <script src="js/translations.js?v=20261126_v2"></script>
-  <script src="js/main.js?v=20261126_v2"></script>
+  <script src="js/translations.js?v=20261201_v4"></script>
+  <script src="js/i18n/core-id.js?v=20261201_v4"></script>
+  <script src="js/i18n/core-en.js?v=20261201_v4"></script>
+  <script src="js/i18n/smartnet-cases-id.js?v=20261201_v4"></script>
+  <script src="js/i18n/smartnet-cases-en.js?v=20261201_v4"></script>
+  <script src="js/main.js?v=20261201_v4"></script>
 </body>
 </html>

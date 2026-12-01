@@ -15,6 +15,56 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
+ * Create an SVG icon element without raw innerHTML assignment
+ */
+function setNavToggleIcon(btn, isOpen) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('width', '24');
+  svg.setAttribute('height', '24');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+
+  const lines = isOpen
+    ? [['18', '6', '6', '18'], ['6', '6', '18', '18']]
+    : [['3', '12', '21', '12'], ['3', '6', '21', '6'], ['3', '18', '21', '18']];
+
+  lines.forEach(([x1, y1, x2, y2]) => {
+    const line = document.createElementNS(ns, 'line');
+    line.setAttribute('x1', x1);
+    line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2);
+    line.setAttribute('y2', y2);
+    svg.appendChild(line);
+  });
+
+  btn.replaceChildren(svg);
+}
+
+/**
+ * Safely parse and mount trusted HTML translation fragments
+ */
+function setSafeHtml(target, htmlString) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(htmlString, 'text/html');
+  doc.querySelectorAll('script, iframe, object, embed').forEach(node => node.remove());
+  doc.querySelectorAll('*').forEach(node => {
+    [...node.attributes].forEach(attr => {
+      if (attr.name.toLowerCase().startsWith('on')) {
+        node.removeAttribute(attr.name);
+      }
+    });
+  });
+  const fragment = document.createDocumentFragment();
+  Array.from(doc.body.childNodes).forEach(node => {
+    fragment.appendChild(document.importNode(node, true));
+  });
+  target.replaceChildren(fragment);
+}
+
+/**
  * Mobile Navigation Toggle
  */
 function initMobileNav() {
@@ -27,9 +77,7 @@ function initMobileNav() {
     e.stopPropagation();
     const isOpen = navMenu.classList.toggle('open');
     toggleBtn.setAttribute('aria-expanded', isOpen);
-    toggleBtn.innerHTML = isOpen
-      ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`
-      : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>`;
+    setNavToggleIcon(toggleBtn, isOpen);
   });
 
   // Close when clicking nav links
@@ -37,7 +85,7 @@ function initMobileNav() {
     link.addEventListener('click', () => {
       navMenu.classList.remove('open');
       toggleBtn.setAttribute('aria-expanded', 'false');
-      toggleBtn.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>`;
+      setNavToggleIcon(toggleBtn, false);
     });
   });
 
@@ -205,7 +253,7 @@ function applyLanguage(lang) {
     const key = el.getAttribute('data-i18n');
     if (dict[key] !== undefined) {
       if (el.hasAttribute('data-i18n-html')) {
-        el.innerHTML = dict[key];
+        setSafeHtml(el, dict[key]);
       } else {
         el.textContent = dict[key];
       }
@@ -290,6 +338,43 @@ function initLightbox() {
   });
 }
 
+function updateAccordionHint(item, open) {
+  const hint = item.querySelector('.usecase-status-hint');
+  if (!hint) return;
+  const currentLang = localStorage.getItem('portfolio_lang') || 'id';
+  const dict = window.siteTranslations && window.siteTranslations[currentLang];
+  if (open) {
+    hint.textContent = (dict && dict.usecase_hint_close) ? dict.usecase_hint_close : (currentLang === 'en' ? 'Close' : 'Tutup');
+  } else {
+    hint.textContent = (dict && dict.usecase_hint_open) ? dict.usecase_hint_open : (currentLang === 'en' ? 'View Details' : 'Lihat Detail');
+  }
+}
+
+function setAccordionItemState(item, open) {
+  const headerBtn = item.querySelector('.usecase-accordion-header');
+  const body = item.querySelector('.usecase-accordion-body');
+  item.classList.toggle('is-open', open);
+  if (headerBtn) headerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (body) body.style.display = open ? 'block' : 'none';
+  updateAccordionHint(item, open);
+}
+
+function handleAccordionHash() {
+  const hash = window.location.hash;
+  if (!hash) return;
+  try {
+    const targetEl = document.querySelector(hash);
+    if (!targetEl) return;
+    const parentItem = targetEl.closest('.usecase-accordion-item') || (targetEl.classList.contains('usecase-accordion-item') ? targetEl : null);
+    if (parentItem) {
+      setAccordionItemState(parentItem, true);
+      setTimeout(() => parentItem.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
+    }
+  } catch (_) {
+    // Ignore invalid query selector from arbitrary hash
+  }
+}
+
 /**
  * Interactive Use Case Accordion List (Robust & Accessible)
  */
@@ -297,111 +382,32 @@ function initUseCaseAccordion() {
   const accordionItems = document.querySelectorAll('.usecase-accordion-item');
   if (accordionItems.length === 0) return;
 
-  const expandAllBtn = document.getElementById('btnExpandAllCases');
-  const collapseAllBtn = document.getElementById('btnCollapseAllCases');
-
-  const updateHint = (item, open) => {
-    const hint = item.querySelector('.usecase-status-hint');
-    if (!hint) return;
-    const currentLang = localStorage.getItem('portfolio_lang') || 'id';
-    const dict = window.siteTranslations && window.siteTranslations[currentLang];
-    if (open) {
-      hint.textContent = (dict && dict.usecase_hint_close) ? dict.usecase_hint_close : (currentLang === 'en' ? 'Close' : 'Tutup');
-    } else {
-      hint.textContent = (dict && dict.usecase_hint_open) ? dict.usecase_hint_open : (currentLang === 'en' ? 'View Details' : 'Lihat Detail');
-    }
-  };
-
-  const setItemState = (item, open) => {
-    const headerBtn = item.querySelector('.usecase-accordion-header');
-    const body = item.querySelector('.usecase-accordion-body');
-    if (open) {
-      item.classList.add('is-open');
-      if (headerBtn) headerBtn.setAttribute('aria-expanded', 'true');
-      if (body) {
-        body.style.display = 'block';
-      }
-    } else {
-      item.classList.remove('is-open');
-      if (headerBtn) headerBtn.setAttribute('aria-expanded', 'false');
-      if (body) {
-        body.style.display = 'none';
-      }
-    }
-    updateHint(item, open);
-  };
-
-  // Expose global controller helpers
   window.toggleUseCaseItem = function(idOrEl) {
-    let item = null;
-    if (typeof idOrEl === 'string') {
-      item = document.getElementById(idOrEl);
-    } else if (idOrEl && idOrEl.closest) {
-      item = idOrEl.closest('.usecase-accordion-item');
-    }
-    if (item) {
-      const isOpen = item.classList.contains('is-open');
-      setItemState(item, !isOpen);
-    }
+    const item = typeof idOrEl === 'string'
+      ? document.getElementById(idOrEl)
+      : (idOrEl && idOrEl.closest ? idOrEl.closest('.usecase-accordion-item') : null);
+    if (item) setAccordionItemState(item, !item.classList.contains('is-open'));
   };
 
-  window.expandAllUseCases = function() {
-    accordionItems.forEach(item => setItemState(item, true));
-  };
+  window.expandAllUseCases = () => accordionItems.forEach(item => setAccordionItemState(item, true));
+  window.collapseAllUseCases = () => accordionItems.forEach(item => setAccordionItemState(item, false));
 
-  window.collapseAllUseCases = function() {
-    accordionItems.forEach(item => setItemState(item, false));
-  };
+  accordionItems.forEach(item => setAccordionItemState(item, item.classList.contains('is-open')));
 
-  // Explicitly apply initial states to match DOM classes
-  accordionItems.forEach(item => {
-    const isOpen = item.classList.contains('is-open');
-    setItemState(item, isOpen);
-  });
-
-  // Event delegation on document: foolproof against any dynamic DOM alteration
   document.addEventListener('click', (e) => {
     const headerBtn = e.target.closest('.usecase-accordion-header');
     if (headerBtn) {
       const item = headerBtn.closest('.usecase-accordion-item');
-      if (item) {
-        const isOpen = item.classList.contains('is-open');
-        setItemState(item, !isOpen);
-      }
+      if (item) setAccordionItemState(item, !item.classList.contains('is-open'));
       return;
     }
-
     if (e.target.closest('#btnExpandAllCases')) {
       window.expandAllUseCases();
-      return;
-    }
-
-    if (e.target.closest('#btnCollapseAllCases')) {
+    } else if (e.target.closest('#btnCollapseAllCases')) {
       window.collapseAllUseCases();
-      return;
     }
   });
 
-  // Handle URL hash navigation on initial load & hash change
-  const handleHash = () => {
-    const hash = window.location.hash;
-    if (!hash) return;
-    try {
-      const targetEl = document.querySelector(hash);
-      if (targetEl) {
-        const parentItem = targetEl.closest('.usecase-accordion-item') || (targetEl.classList.contains('usecase-accordion-item') ? targetEl : null);
-        if (parentItem) {
-          setItemState(parentItem, true);
-          setTimeout(() => {
-            parentItem.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }, 200);
-        }
-      }
-    } catch (_) {
-      // Ignore invalid query selector from arbitrary hash
-    }
-  };
-
-  handleHash();
-  window.addEventListener('hashchange', handleHash);
+  handleAccordionHash();
+  window.addEventListener('hashchange', handleAccordionHash);
 }

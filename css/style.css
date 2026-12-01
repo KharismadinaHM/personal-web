@@ -796,10 +796,6 @@ a.contact-val:hover,
   stroke-width: 1.4;
 }
 
-.arch-diagram .edge-dashed {
-  stroke-dasharray: 5 4;
-}
-
 .arch-diagram .arrowhead {
   fill: #8A8780;
 }
@@ -854,6 +850,12 @@ a.contact-val:hover,
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+.flow-intro {
+  font-size: 0.93rem;
+  color: var(--text-secondary);
+  margin: 0 0 0.5rem;
 }
 
 .flow-item {
@@ -1275,41 +1277,6 @@ a.contact-val:hover,
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: var(--radius);
-}
-
-/* --- Competency Section Divider --- */
-.competency-section-divider {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin: 3.5rem 0 2rem;
-}
-
-.competency-divider-line {
-  flex: 1;
-  height: 1px;
-  background-color: var(--border);
-}
-
-.competency-divider-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 6px 14px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  letter-spacing: 0.02em;
-}
-
-.competency-divider-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--accent);
 }
 
 @media (max-width: 1024px) {
